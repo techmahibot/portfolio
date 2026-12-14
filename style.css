@@ -104,6 +104,11 @@ h2{font-size:38px}.portrait{max-width:320px}}
 .photos{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
 .window.max{inset:26px 0 0!important}
 #scene{width:0;height:0}
+#scene span{left:0;top:0;transform-origin:0 0}
+@media(prefers-reduced-motion:no-preference){
+  #room:not([hidden]){animation:reveal .25s ease-out}
+  @keyframes reveal{from{opacity:.35}to{opacity:1}}
+}
 @media(max-width:370px){header{gap:6px}header time{font-size:9px}header b{display:none}}
 @media print{.window.max{inset:auto!important}.window:not(.tool){height:auto!important}}
 
