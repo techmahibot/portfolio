@@ -7,6 +7,9 @@ for(const [width,height] of [[1366,768],[390,844],[844,390]]){
   await page.goto(url)
   await expect(page.locator('#room')).toHaveAttribute('data-engine','Three.js')
   await page.locator('#room').click()
+  await expect(page.locator('#welcome')).toBeVisible()
+  await page.mouse.move(width*.86,height*.72)
+  await page.locator('#zoom').click()
   await expect(page.locator('h1')).toContainText('Mahi')
   for(const name of ['About','Projects','Contact','Resume','Home']){
    await page.locator('nav').getByRole('button',{name,exact:true}).click()
@@ -23,13 +26,16 @@ for(const [width,height] of [[1366,768],[390,844],[844,390]]){
   await expect(page.locator('.card')).toHaveCount(4)
   await expect(page.locator('article h2').first()).toContainText('built')
   await page.locator('#exit').click()
-  await expect(page.locator('#intro')).toBeEnabled()
+  await expect(page.locator('#welcome')).toBeVisible()
+  await page.locator('#overview').click()
+  await expect(page.locator('.prompt')).toBeVisible()
  })
 }
 test('CSS fallback without WebGL',async({page})=>{
  await page.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=()=>null})
  await page.goto(url)
  await page.locator('#intro').click()
+ await page.locator('#zoom').click()
  await page.getByRole('button',{name:'Contact',exact:true}).click()
  await expect(page.locator('#copy')).toBeVisible()
 })

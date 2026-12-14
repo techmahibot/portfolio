@@ -1,14 +1,14 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
-export function createRoom(canvas, enter) {
+export function createRoom(canvas, enter, project) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true })
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
   renderer.shadowMap.autoUpdate = false
   renderer.shadowMap.needsUpdate = true
   const scene = new T.Scene(),
-    camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 80)
+    camera = new T.PerspectiveCamera(30, 1, 0.1, 150)
   const { PI, sin, cos } = Math
   const group = (x, y, z, parent = scene) => {
     const g = new T.Group()
@@ -388,101 +388,103 @@ export function createRoom(canvas, enter) {
       branch,
     )
   }
-  let angle = -0.57,
-    tilt = 0.37,
-    t = 0,
-    drag,
-    active = false
-  function render() {
-    const aspect = innerWidth / innerHeight
-    const h =
-      Math.max(19.5, (aspect < 0.85 ? 13 : 16) / aspect) * (1 - t) +
-      Math.min(1.62, 2.14 / aspect) * t
-    Object.assign(camera, {
-      left: (-h * aspect) / 2,
-      right: (h * aspect) / 2,
-      top: h / 2,
-      bottom: -h / 2,
-    })
+  // Stops: rotating room (0), desk (1), full desktop (2).
+  let angle=-0.57, tilt=0.37, t=0, drag, moving=false
+  let px=0, py=0, aimX=0, aimY=0, last=0
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+  const mix=T.MathUtils.lerp
+  const target=new T.Vector3()
+  const corners=[[-1.1,.825],[1.1,.825],[-1.1,-.825],[1.1,-.825]].map(([x,y])=>new T.Vector3(x,5.56+y,.614))
+  function render(){
+    const aspect=innerWidth/innerHeight
+    const near=Math.min(1,t), zoom=Math.max(0,t-1), deskView=near-zoom
+    const height=Math.max(19.5,(aspect<.85?13:16)/aspect)*(1-near)
+      +Math.max(5.65,3.95/aspect)*deskView+Math.min(1.65,2.2/aspect)*zoom
+    const radius=mix(54,8.6,near)
+    camera.aspect=aspect
+    camera.fov=2*Math.atan(height/(2*radius))*180/PI
     camera.updateProjectionMatrix()
-    const a = angle * (1 - t),
-      b = tilt * (1 - t)
-    const target = new T.Vector3(
-      0.38 * (1 - t),
-      2.79 + 2.77 * t,
-      0.49 + 0.124 * t,
-    )
-    camera.position
-      .set(24 * sin(a) * cos(b), 24 * sin(b), 24 * cos(a) * cos(b))
-      .add(target)
+    const a=angle*(1-near)-px*.065*deskView
+    const b=tilt*(1-near)+(.16+py*.052)*deskView
+    target.set(.38*(1-near)+px*Math.min(.62,aspect*.38)*deskView,
+      2.79*(1-near)+(4.89-py*.33)*deskView+5.56*zoom,.49+.124*near)
+    camera.position.set(radius*sin(a)*cos(b),radius*sin(b),radius*cos(a)*cos(b)).add(target)
     camera.lookAt(target)
-    chair.visible = t < 0.42
-    panel.visible = t < 1
-    renderer.render(scene, camera)
+    chair.visible=t<.44
+    renderer.render(scene,camera)
+    if(t>.48){
+      // Keep the actual portfolio registered to the CRT as the camera moves.
+      project(corners.map(point=>{
+        const v=point.clone().applyMatrix4(camera.matrixWorldInverse)
+        const depth=-v.z
+        v.applyMatrix4(camera.projectionMatrix)
+        return [(v.x+1)*innerWidth/2,(1-v.y)*innerHeight/2,depth]
+      }),t)
+    }else project(null,t)
   }
-  function resize() {
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
-    renderer.setSize(innerWidth, innerHeight)
+  function resize(){
+    renderer.setPixelRatio(Math.min(devicePixelRatio,2))
+    renderer.setSize(innerWidth,innerHeight)
     render()
   }
   resize()
-  window.addEventListener('resize', resize)
-  document.fonts.load('136px VT323').then(() => {
-    paint()
-    render()
-  })
-  canvas.onpointerdown = (e) => {
-    if (active) return
+  addEventListener('resize',resize)
+  document.fonts.load('136px VT323').then(()=>{paint();render()})
+  canvas.onpointerdown=e=>{
+    if(moving||e.button!==0)return
     canvas.setPointerCapture(e.pointerId)
-    drag = { x: e.clientX, y: e.clientY, angle, tilt }
+    drag={x:e.clientX,y:e.clientY,angle,tilt}
   }
-  canvas.onpointermove = (e) => {
-    if (!drag) return
-    angle = drag.angle + (drag.x - e.clientX) * 0.006
-    tilt = T.MathUtils.clamp(
-      drag.tilt + (e.clientY - drag.y) * 0.004,
-      0.08,
-      0.97,
-    )
+  canvas.onpointermove=e=>{
+    if(!drag||t!==0)return
+    angle=drag.angle+(drag.x-e.clientX)*.006
+    tilt=T.MathUtils.clamp(drag.tilt+(e.clientY-drag.y)*.004,.08,.97)
     render()
   }
-  canvas.onpointercancel = () => (drag = null)
-  canvas.onpointerup = (e) => {
-    if (drag && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) enter()
-    drag = null
+  canvas.onpointercancel=()=>drag=null
+  canvas.onpointerup=e=>{
+    const click=drag&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7
+    drag=null
+    if(click)enter()
   }
-  let last=0
   function orbit(now){
-    if(!active && !drag && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches){
-      angle+=Math.min(60,now-last)*0.00019
-      render()
-    }
+    const dt=Math.min(64,now-last)
     last=now
+    if(!moving&&!document.hidden&&!reduced.matches){
+      if(!t&&!drag){
+        angle+=dt*.00019
+        render()
+      }else if(t===1&&Math.abs(aimX-px)+Math.abs(aimY-py)>.0005){
+        const gain=1-Math.exp(-dt/145)
+        px=mix(px,aimX,gain)
+        py=mix(py,aimY,gain)
+        render()
+      }
+    }
     requestAnimationFrame(orbit)
   }
   requestAnimationFrame(orbit)
-  let frame
-  return (open, done) => {
-    active = true
-    cancelAnimationFrame(frame)
-    const initial = t,
-      start = performance.now(),
-      duration = matchMedia('(prefers-reduced-motion: reduce)').matches
-        ? 0
-        : 950
-    angle = Math.atan2(sin(angle), cos(angle))
-    function step(now) {
-      const f = duration
-        ? Math.min(1, Math.max(0, (now - start) / duration))
-        : 1
-      t = initial + (Number(open) - initial) * f * f * (3 - 2 * f)
-      render()
-      if (f < 1) frame = requestAnimationFrame(step)
-      else {
-        active = open
-        done()
-      }
+  return {
+    look(x,y){aimX=x;aimY=y},
+    move(stop){
+      moving=true
+      const start=performance.now(),initial=t
+      const duration=reduced.matches?0:Math.min(stop,t)===0?1300:850
+      angle=Math.atan2(sin(angle),cos(angle))
+      return new Promise(resolve=>{
+        function step(now){
+          const f=duration?T.MathUtils.clamp((now-start)/duration,0,1):1
+          t=mix(initial,stop,f*f*(3-2*f))
+          render()
+          if(f<1)requestAnimationFrame(step)
+          else{
+            moving=false
+            if(stop!==1)px=py=aimX=aimY=0
+            resolve()
+          }
+        }
+        requestAnimationFrame(step)
+      })
     }
-    frame = requestAnimationFrame(step)
   }
 }

@@ -65,6 +65,7 @@ function cylinder(x,y,z,r,h,c){
 }
 cylinder(99,-2,24,10,25,paper)
 plane(109,-3,24,13,16,'','transparent',8).style.border='3px solid '+paper
+const chairStart=scene.children.length
 // Chair
 shadow(44,136,122,176,152)
 for(let n=0;n<5;n++){
@@ -77,6 +78,7 @@ box(44,74,120,76,18,63,paper)
 for(const x of [26,62])box(x,51,154,5,55,5,metal)
 box(44,20,156,78,45,13,paper)
 box(44,22,164,60,32,4,'#887974')
+Array.from(scene.children).slice(chairStart).forEach(el=>el.classList.add('seat'))
 // Plant
 shadow(205,136,-38,110,100)
 cylinder(205,111,-38,26,50,paper)

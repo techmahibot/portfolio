@@ -1,4 +1,4 @@
-import {scene} from './desk.js?v=2'
+import {scene} from './desk.js?v=desk3'
 // Branch deployments serve public/ in place. Vite serves its contents at the root.
 const assets = import.meta.env ? './' : './public/'
 const $=selector=>document.querySelector(selector)
@@ -157,55 +157,107 @@ function size(){
 }
 size()
 addEventListener('resize',size)
-const intro=$('#intro')
-let zoom
-intro.onclick=async(e)=>{
- if(e?.target===$('#room') && e.detail)return
- if(intro.disabled)return
- intro.disabled=true
- if(zoom){
-   await new Promise(resolve=>zoom(true,resolve))
- }else if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-   const from=getComputedStyle(scene).transform
-   scene.style.animation='none'
-   await scene.animate([{transform:from},{transform:'scale(1.5) rotateX(-8deg) translateY(55px)',offset:.55},{transform:'scale('+Math.max(innerWidth/72,innerHeight/55)+') translateY(66px)'}],{duration:1450,easing:'ease-in-out',fill:'forwards'}).finished
- }
- intro.hidden=true
- $('#desktop').hidden=false
- openApp(0)
+const intro=$('#intro'), desktop=$('#desktop'), welcome=$('#welcome')
+const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+let stop=0, busy=false, camera
+function project(points,t){
+  if(!desktop.classList.contains('preview'))return
+  desktop.style.opacity=String(Math.max(0,Math.min(1,(t-.5)*4)))
+  if(!points)return
+  const [[x,y,z],[r,s,rz],[u,v,uz]]=points
+  // Perspective divide mirrors the Three.js camera, including the far corner.
+  const a=rz/z,b=uz/z
+  const f=Math.max(0,t-1)
+  const w=1280+(innerWidth-1280)*f,h=960+(innerHeight-960)*f
+  desktop.style.width=w+'px'
+  desktop.style.height=h+'px'
+  desktop.style.transform='matrix3d('+[
+    (r*a-x)/w,(s*a-y)/w,0,(a-1)/w,
+    (u*b-x)/h,(v*b-y)/h,0,(b-1)/h,
+    0,0,1,0,x,y,0,1
+  ].join(',')+')'
 }
-$('#exit').onclick=()=>{
- $('#desktop').hidden=true
- scene.getAnimations().forEach(a=>a.cancel())
- scene.style.animation=''
- intro.disabled=intro.hidden=false
- if(zoom){
-   intro.disabled=true
-   zoom(false,()=>{intro.disabled=false;intro.focus()})
- }else intro.focus()
+function fallbackSize(){
+  scene.style.setProperty('--close',Math.min(innerWidth/136,innerHeight/191))
 }
+fallbackSize()
+addEventListener('resize',fallbackSize)
+async function travel(next){
+  if(busy||next===stop)return
+  busy=true
+  scene.style.translate=""
+  intro.disabled=true
+  welcome.hidden=true
+  intro.hidden=false
+  intro.toggleAttribute('data-close',next!==0)
+  if(!windows[0])openApp(0)
+  desktop.inert=true
+  desktop.classList.add('preview')
+  desktop.hidden=!camera
+  if(stop===0)desktop.style.opacity=0
+  if(camera){
+    await camera.move(next)
+  }else if(!reduce.matches&&next===2){
+    await scene.animate([{opacity:1},{opacity:0,scale:3}],{duration:400}).finished
+  }
+  stop=next
+  intro.hidden=stop===2
+  intro.disabled=false
+  desktop.hidden=stop===0||(!camera&&stop===1)
+  if(stop!==1){
+    desktop.classList.remove('preview')
+    desktop.removeAttribute('style')
+    desktop.inert=false
+  }
+  welcome.hidden=stop!==1
+  intro.setAttribute('aria-label',stop===1?'Zoom into monitor':'Enter Mahi’s portfolio')
+  busy=false
+  if(stop===2){
+    if(!windows.some(win=>win&&!win.hidden))openApp(0)
+    $('#exit').focus({preventScroll:true})
+  }else intro.focus({preventScroll:true})
+}
+intro.onclick=e=>{
+  if(e.target===$('#room')&&e.detail)return
+  travel(stop+1)
+}
+$('#zoom').onclick=()=>travel(2)
+$('#overview').onclick=()=>travel(0)
+$('#exit').onclick=()=>travel(1)
 intro.focus()
-
+function look(x,y){
+  if(stop!==1||busy||reduce.matches)return
+  if(camera)camera.look(x,y)
+  else scene.style.translate=(-x*4)+'vw '+(-y*4)+'vh'
+}
+addEventListener('pointermove',e=>look(e.clientX*2/innerWidth-1,e.clientY*2/innerHeight-1))
+document.documentElement.addEventListener('pointerleave',()=>look(0,0))
+addEventListener('wheel',e=>{
+  if(stop===1&&!busy&&camera){
+    const view=windows[current]?.querySelector('main')
+    if(view)view.scrollTop+=e.deltaY
+  }
+},{passive:true})
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape' && intro.hidden){
-   const win=windows[current]
-   if(win&&!win.hidden)win.querySelector('[aria-label="Minimize"]').click()
-   else $('#exit').click()
- }
+  if(e.key!=='Escape'||busy)return
+  if(stop===1)travel(0)
+  else if(stop===2){
+    const win=windows[current]
+    if(current&&win&&!win.hidden)win.querySelector('[aria-label="Minimize"]').click()
+    else travel(1)
+  }
 })
-import('./room.js?v=2').then(({createRoom})=>{
- if(intro.hidden||intro.disabled)return
+import('./room.js?v=desk3').then(({createRoom})=>{
+ if(stop||busy)return
  const canvas=$('#room')
- zoom=createRoom(canvas,()=>intro.click())
+ camera=createRoom(canvas,()=>intro.click(),project)
  canvas.hidden=false
  canvas.dataset.engine='Three.js'
  scene.hidden=true
-  canvas.addEventListener('webglcontextlost',()=>{
-    zoom=null
-    canvas.hidden=true
-    scene.hidden=false
-  })
-}).catch(error=>{
-  console.warn('Using the CSS desk',error)
-  scene.hidden=false
-})
+ canvas.addEventListener('webglcontextlost',()=>{
+   camera=null
+   canvas.hidden=true
+   scene.hidden=false
+   if(stop===1)desktop.hidden=true
+ })
+}).catch(error=>console.warn('Using the CSS desk',error))
