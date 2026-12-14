@@ -396,8 +396,8 @@ export function createRoom(canvas, enter) {
   function render() {
     const aspect = innerWidth / innerHeight
     const h =
-      Math.max(9.95, (aspect < 0.85 ? 11.35 : 12.8) / aspect) * (1 - t) +
-      Math.max(2.28, 2.88 / aspect) * t
+      Math.max(19.5, (aspect < 0.85 ? 13 : 16) / aspect) * (1 - t) +
+      Math.min(1.62, 2.14 / aspect) * t
     Object.assign(camera, {
       left: (-h * aspect) / 2,
       right: (h * aspect) / 2,
@@ -451,6 +451,16 @@ export function createRoom(canvas, enter) {
     if (drag && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) enter()
     drag = null
   }
+  let last=0
+  function orbit(now){
+    if(!active && !drag && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+      angle+=Math.min(60,now-last)*0.00019
+      render()
+    }
+    last=now
+    requestAnimationFrame(orbit)
+  }
+  requestAnimationFrame(orbit)
   let frame
   return (open, done) => {
     active = true

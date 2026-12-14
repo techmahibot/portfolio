@@ -1,187 +1,202 @@
 import '@fontsource/vt323/latin-400.css'
-import '@fontsource/ibm-plex-mono/latin-400.css'
-import './style.css'
-
-const $ = (s) => document.querySelector(s)
-const git = 'https://github.com/techmahibot'
-const email = 'mahisinghparashar@gmail.com'
-const projects = [
-  [
-    'MediBridge',
-    'MediBridge',
-    'I built a lab report viewer that lines up readings across visits. Each result links back to the page it came from, so you can check the units and reference ranges in the original PDF.',
-    'Next.js · FastAPI · PostgreSQL',
-  ],
-  [
-    'LocalMind AI',
-    'localmind-ai',
-    'A chatbot that runs on one computer and serves everyone on the local network. I built the APIs for streaming replies and answering questions about files offline.',
-    'React · FastAPI · Ollama',
-  ],
-  [
-    'CampusPilot AI',
-    'AI_Campus_Codex',
-    'I built the academic planning tools for a shared student workspace. Students can turn exam dates and assignment deadlines into a study plan alongside their timetable.',
-    'React · Express · Prisma',
-  ],
-  [
-    'PharmaFlow',
-    'pharma_flow',
-    'A pharmacy dashboard that puts stock levels and expiry dates together. Staff can find a product and see which items need attention before the next restock.',
-    'JavaScript · Firestore · Chart.js',
-  ],
+import {scene} from './desk.js'
+const $=selector=>document.querySelector(selector)
+const github='https://github.com/techmahibot'
+const email='mahisinghparashar@gmail.com'
+const links='<a href="'+github+'">GitHub ↗</a> <a href="https://www.linkedin.com/in/mahi-manjari-singh/">LinkedIn ↗</a> <a href="mailto:'+email+'">'+email+'</a>'
+const projects=[
+ ['LocalMind AI','localmind-ai','localmind','FastAPI · Ollama · React','I built the APIs that stream replies from a local language model. A group can share one computer running the model and ask questions about documents without uploading them to a cloud service.'],
+ ['MediBridge','MediBridge','medibridge','Next.js · FastAPI · PostgreSQL','I built a review screen for lab reports. Readers can compare results from different visits, check the units and jump back to the exact PDF page for a reading.'],
+ ['CampusPilot AI','AI_Campus_Codex','campuspilot','React · Express · Prisma','I worked on turning exams, assignments and available study time into a plan. The calendar puts upcoming deadlines next to classes so students can see which tasks fit between lectures.'],
+ ['PharmaFlow','pharma_flow','pharma','JavaScript · Firestore · Chart.js','I brought stock counts and expiry dates into one dashboard so pharmacy staff can spot products that need attention before placing the next order.']
 ]
-const link = (url, label) =>
-  `<a href="${url}" target="_blank" rel="noopener">${label} ↗</a>`
-const work = projects
-  .map(
-    ([name, repo, desc, stack], i) =>
-      `<section><h3>${name}</h3><small>${stack}</small><p>${desc}</p>${link(git + '/' + repo, 'Source code')} ${i ? '' : link('https://medibridge-fawn-three.vercel.app', 'Live demo')}</section>`,
-  )
-  .join('')
-const bio =
-  '<h1>Mahi Singh</h1>Frontend developer · Bengaluru, India<p>I’m a B.Tech computer science student. I like building interfaces that help people make sense of scattered information, from lab results in separate PDFs to deadlines across a semester.</p>'
-const tools =
-  '<h3>Frontend</h3>React, Next.js, TypeScript, JavaScript, Vite, Tailwind CSS<h3>APIs and data</h3>Python, FastAPI, Node.js, Express, Prisma, PostgreSQL, SQLite, MongoDB<h3>AI and tools</h3>Ollama, Gemini, LangGraph, Git, GitHub'
-const contact = `<p><a href="mailto:${email}">${email}</a></p>${link('https://www.linkedin.com/in/mahi-manjari-singh/', 'LinkedIn')} ${link(git, 'GitHub')}`
-const apps = [
-  [
-    'About me',
-    '<path fill="#ffd4b5" d="M5 4h10v10H5z"/><path fill="#553547" d="M3 15V6h2V3h2V2h6v1h2v2h2v10h-3V8l-3-3-5 3v7z"/><path fill="#f382ab" d="M4 19v-3h3v-2h6v2h3v3z"/><path d="M8 9v2m4-2v2"/>',
-    bio +
-      '<blockquote>Full-time learner, part-time coder.</blockquote>' +
-      link(git, '@techmahibot'),
-  ],
-  [
-    'Projects',
-    '<path fill="#feae64" d="M1 16V3h7l2 2h8v11z"/><path fill="#fff" d="M4 6h12v8H4z"/><path fill="#ffdf81" d="M1 17l2-9h16l-2 9z"/>',
-    work,
-  ],
-  [
-    'Skills',
-    '<path fill="#c8b2ff" d="M1 3h18v12H1zM7 15h6v2h2v1H5v-1h2z"/><path fill="#fff" d="M3 5h14v8H3z"/><path fill="none" d="M7 7 5 9l2 2m6-4 2 2-2 2m-2-5-2 6"/>',
-    tools,
-  ],
-  [
-    'Résumé',
-    '<path fill="white" d="M4 1h9l4 4v14H4z"/><path fill="#ffaace" d="M13 1v5h4M6 5h4v3H6zM6 11h9m-9 2h9m-9 2h6"/>',
-    '<button id="print">Print / Save PDF</button>' +
-      bio +
-      contact +
-      tools +
-      '<h2>Selected projects</h2>' +
-      work,
-  ],
-  [
-    'Contact',
-    '<path fill="#fff" d="M1 5h18v12H1z"/><path fill="#ffaaca" d="M1 5l9 7 9-7zm6 6-6 6m12-6 6 6"/>',
-    '<h2>Get in touch</h2>' +
-      contact +
-      '<p><button id="copy">Copy email</button></p>',
-  ],
+const tools='<h3>Languages</h3>Python · JavaScript · TypeScript · SQL · HTML · CSS<h3>Frameworks & libraries</h3>React · Next.js · Express · FastAPI · Flask<h3>Tools & databases</h3>Git · Ollama · Prisma · PostgreSQL · SQLite · Firestore'
+const portrait='<img class="portrait" src="mahi.jpg" alt="Mahi Manjari Singh in lavender ASCII art">'
+const summary=projects.map(([name,repo,id,stack,copy])=>'<h3><a href="'+github+'/'+repo+'">'+name+' ↗</a> · '+stack+'</h3><p>'+copy+'</p>').join('')
+const facts=['✦|B.Tech CSE at <b>Newton School of Technology</b>','⌖|Based in <b>Bengaluru, India</b>','⌘|Offline document assistant · <b>LocalMind AI</b>','✚|Lab report comparison · <b>MediBridge</b>','◷|Study planning · <b>CampusPilot AI</b>'].map(line=>{
+ const [icon,copy]=line.split('|')
+ return '<div class="fact"><span>'+icon+'</span><span>'+copy+'</span></div>'
+}).join('')
+const pages={
+ Home:`<div class="hero"><div><h1>Hi, I'm <em>Mahi</em></h1><span class="tag">Frontend Developer</span><span class="tag">CSE Student</span>${facts}
+ <div class="actions"><button class="pill" data-page="Resume">View resume</button><button class="pill light" data-page="Projects">See my work</button></div></div>
+ <div class="photos">${portrait}<img src="project-localmind.svg" alt="LocalMind AI"><img src="project-medibridge.svg" alt="MediBridge"><img src="dino-run.svg" alt="My pixel dinosaur under a violet sky"></div></div>
+ <section><h2>What I’ve <em>worked on</em></h2>${summary}</section><section><h2>What I <em>work with</em></h2>${tools}</section>`,
+ About:`<h2>About <em>me</em></h2><p>I’m Mahi Manjari Singh, a computer science student at Newton School of Technology in Bengaluru. I like building tools around small questions I keep running into. Where did this number in a report come from? What can I finish in the hour before my next class?</p>
+ <p>Those questions led me to MediBridge and CampusPilot. My favorite part of MediBridge is a small detail. When you click a reading, you can go straight to the page it came from.</p>
+ <img class="wide" src="dino-run.svg" alt="A silver pixel dinosaur with a pink bow">
+ <p>With LocalMind AI, I worked on the other side of the screen, connecting a browser to a model running on a local machine. Seeing the first words appear while the rest of the answer was still being generated made streaming click for me.</p><button class="pill" data-page="Projects">See my work</button>`,
+ Projects:'<h2>What I’ve <em>built</em></h2><div class="cards">'+projects.map(([name,repo,id,stack,copy],i)=>`<div class="card">${i?'':'<span class="tag">FEATURED</span>'}<h3>${name}</h3><small class="accent">${stack}</small><img src="project-${id}.svg" alt="${name} preview"><p>${copy}</p><a href="${github}/${repo}">View on GitHub ↗</a> ${i===1?'<a href="https://medibridge-fawn-three.vercel.app">Live demo ↗</a>':''}</div>`).join('')+'</div>',
+ Contact:`<div class="contact"><div><h2>Let's <em>talk</em></h2><p>Have a project in mind or a question about something I built? I’d love to hear from you.</p><form id="contact">
+ <label>Name<input required name="sender" autocomplete="name" placeholder="Alice"></label><label>Email<input type="email" name="email" required autocomplete="email" placeholder="alice@company.com"></label>
+ <label>Message<textarea name="message" required rows="5" placeholder="Tell me about your idea…"></textarea></label><button class="pill">Open email draft ↗</button></form><button id="copy" class="accent" style="margin-top:14px">Copy email</button></div><div>${portrait}${links}</div></div>`,
+ Resume:`<button class="pill print" style="float:right" onclick="window.print()">Print / Save PDF</button><h2>Mahi Manjari <em>Singh</em></h2>Bengaluru, India · ${links}<h3>Education</h3>B.Tech in Computer Science and Engineering · Newton School of Technology<h3>Selected projects</h3>${summary}${tools}`
+}
+const apps=['My Portfolio','VS Code','Safari','Terminal','Credits','Recycle Bin']
+const symbols=[
+ '<path d="M16 1C9 1 6 5 6 11L2 17h4v5h6l-2 8h13l-4-10c8-6 5-16-3-19M21 4Q32 0 30 15T26 29Q29 23 25 17L25 9Z"/>',
+ '<path d="M2 9L6 6 15 13 25 2 31 5V27L25 30 15 19 6 26 2 23 11 16ZM18 16L24 21V11Z" fill-rule="evenodd"/>',
+ '<circle cx="16" cy="16" r="15" fill="#efb0cb"/><circle cx="16" cy="16" r="12" fill="none" stroke="white" stroke-dasharray="1 3"/><path d="M7 25L13 13 25 7 19 19Z" fill="white"/><path d="M13 13L25 7 19 19Z" fill="#d55d8d"/>',
+ '<rect y="4" width="32" height="26" rx="5" fill="#40192e"/><path d="M0 4H32V11H0Z" fill="#ed9fc3"/><path d="M4 7H13M5 15L10 20 5 25M13 24H23" stroke="white" stroke-width="2" fill="none"/>',
+ '<path d="M7 5H19L27 13V30H7ZM4 26V2H18M11 16H23M11 20H23M11 24H19M19 6V13H26" stroke="currentColor" color="#da277b" fill="none" stroke-width="2"/>',
+ '<path d="M4 5H28L25 30H7Z" fill="#c3bfce"/><path d="M9 9L11 26M16 9V26M23 9L21 26" stroke="white"/>'
 ]
-let zoom,
-  open = false,
-  audio,
-  sound = false,
-  selected
-function tone(hz = 580) {
-  if (!sound) return
-  audio ??= new AudioContext()
-  const osc = audio.createOscillator(),
-    gain = audio.createGain()
-  osc.type = 'square'
-  osc.frequency.value = hz
-  gain.gain.setValueAtTime(0.032, audio.currentTime)
-  gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.16)
-  osc.connect(gain).connect(audio.destination)
-  osc.start()
-  osc.stop(audio.currentTime + 0.17)
+const icon=i=>'<svg viewBox="0 0 32 32" aria-hidden="true">'+symbols[i]+'</svg>'
+const windows=[]
+let layer=1,current=0
+function focusApp(i){
+  current=i
+  $('#active').textContent=apps[i]
+  windows[i].style.zIndex=++layer
 }
-const win = $('article'),
-  desk = $('#desktop'),
-  help = $('dialog')
-function closeWindow() {
-  win.hidden = true
-  selected?.focus()
-}
-$('.bar button').onclick = closeWindow
-for (const [name, icon, html] of apps) {
-  const b = document.createElement('button')
-  b.innerHTML = `<svg aria-hidden="true" viewBox="0 0 20 20" shape-rendering="crispEdges">${icon}</svg>${name}`
-  $('#icons').append(b)
-  b.onclick = () => {
-    selected = b
-    win.hidden = false
-    $('.bar strong').textContent = name
-    $('#content').innerHTML = html
-    $('#content').scrollTop = 0
-    $('.bar button').focus()
-    tone()
-    if ($('#print')) $('#print').onclick = () => window.print()
-    if ($('#copy'))
-      $('#copy').onclick = async (e) => {
-        const button = e.currentTarget
-        try {
-          await navigator.clipboard.writeText(email)
-          button.textContent = 'Copied!'
-        } catch {
-          button.textContent = 'Select the email above to copy'
-        }
-      }
+function go(name){
+  openApp(0)
+  const win=windows[0],main=win.querySelector('main')
+  win.querySelectorAll('nav button').forEach(b=>b.classList.toggle('selected',b.textContent===name&&name!=='Resume'))
+  main.innerHTML='<article>'+pages[name]+'</article>'
+  main.scrollTop=0
+  if(name==='Contact')$('#copy').onclick=async e=>{
+    const b=e.currentTarget
+    try{await navigator.clipboard.writeText(email);b.textContent='Copied!'}catch{b.textContent=email}
+  }
+  if(name==='Contact')$('#contact').onsubmit=e=>{
+    e.preventDefault()
+    const data=new FormData(e.target)
+    location.href='mailto:'+email+'?subject='+encodeURIComponent('Portfolio enquiry from '+data.get('sender'))+'&body='+encodeURIComponent(data.get('message')+'\n\n'+data.get('sender')+' · '+data.get('email'))
   }
 }
-function toggle() {
-  open = !open
-  tone(open ? 740 : 330)
-  win.hidden = desk.hidden = true
-  $('#enter span').textContent = open ? 'Back to desk' : 'Enter desktop'
-  document.body.classList.toggle('inside', open)
-  const done = () => {
-    desk.hidden = !open
-    if (open) $('#icons button').focus({ preventScroll: true })
+function openApp(i){
+  if(windows[i]){
+    windows.forEach((win,j)=>{if(i!==j)win?.classList.remove('max')})
+    windows[i].hidden=false
+    focusApp(i)
+    return
   }
-  if (zoom) zoom(open, done)
-  else done()
+  windows.forEach(win=>win?.classList.remove('max'))
+  const w=document.createElement('div')
+  windows[i]=w
+  w.className='window'+(i?' tool':'')+([1,3].includes(i)?' dark':'')
+  w.innerHTML='<div class="bar">'+icon(i)+apps[i]+'<button aria-label="Minimize">_</button><button aria-label="Maximize">□</button><button aria-label="Close">×</button></div>'+(i?'':'<nav><button class="brand" data-page="Home">Mahi’s Portfolio</button>'+Object.keys(pages).map(p=>'<button data-page="'+p+'" class="'+(p==='Resume'?'pill':'')+'">'+p+'</button>').join('')+'</nav>')+'<main></main>'
+  $('#desktop').append(w)
+  const bar=w.firstChild,main=w.lastChild,dock=$('footer').children[i]
+  dock.classList.add('running')
+  w.onpointerdown=()=>focusApp(i)
+  bar.onpointerdown=e=>{
+    if(e.target.closest('button')||w.classList.contains('max')||innerWidth<=800)return
+    const x=e.clientX-w.offsetLeft,y=e.clientY-w.offsetTop
+    bar.setPointerCapture(e.pointerId)
+    bar.onpointermove=ev=>{
+      w.style.left=Math.min(innerWidth-w.offsetWidth,Math.max(0,ev.clientX-x))+'px'
+      w.style.top=Math.min(innerHeight-50,Math.max(26,ev.clientY-y))+'px'
+    }
+    bar.onlostpointercapture=()=>bar.onpointermove=null
+  }
+  const [min,max,close]=bar.querySelectorAll('button')
+  min.onclick=()=>{w.hidden=true;sync()}
+  max.onclick=()=>w.classList.toggle('max')
+  bar.ondblclick=e=>{if(!e.target.closest('button'))max.click()}
+  close.onclick=()=>{w.remove();windows[i]=null;dock.classList.remove('running');sync()}
+  focusApp(i)
+  if(!i)return go('Home')
+  if(i===1){
+    main.innerHTML='<b>EXPLORER　 /　 mahi.js</b><textarea aria-label="Code editor" spellcheck="false"></textarea><small>JavaScript　 ·　 Local scratchpad</small>'
+    main.querySelector('textarea').value='const mahi = '+JSON.stringify({name:'Mahi Manjari Singh',location:'Bengaluru',projects:projects.map(p=>p[0]),github},null,2)
+  }
+  if(i===2){
+    main.className='search'
+    main.innerHTML='<h2>Safari</h2><form><input type="search" required aria-label="Search" placeholder="Search the web…" name="q"></form>'+links+'<button data-page="Resume">Resume</button>'
+    main.querySelector('form').onsubmit=e=>{e.preventDefault();window.open('https://www.google.com/search?q='+encodeURIComponent(e.target.elements.q.value),'_blank','noopener')}
+  }
+  if(i===3){
+    main.innerHTML='<pre>Welcome to Mahi’s Terminal\nType help to see commands.</pre><form>mahi@desk ~ % <input aria-label="Terminal input" autocomplete="off"></form>'
+    const log=main.firstChild,input=main.querySelector('input')
+    input.focus()
+    main.lastChild.onsubmit=e=>{
+      e.preventDefault()
+      const cmd=input.value.trim().toLowerCase()
+      input.value=''
+      log.textContent+='\nmahi@desk ~ % '+cmd+'\n'
+      const page=Object.keys(pages).find(p=>p.toLowerCase()===cmd)
+      if(page)go(page)
+      else if(cmd==='clear')log.textContent=''
+      else if(cmd==='exit')close.click()
+      else log.textContent+=({help:'home about projects contact resume whoami ls clear exit',whoami:'Mahi Manjari Singh · CSE · Bengaluru',ls:projects.map(p=>p[0]).join('\n')})[cmd]||'Unknown command. Try help.'
+      main.scrollTop=main.scrollHeight
+    }
+  }
+  if(i===4)main.innerHTML='<h2>Desk <em>credits</em></h2><p>Mahi Manjari Singh · <a href="'+github+'">techmahibot</a></p><p>Design inspired by <a href="https://jevanb.netlify.app/">Jevan Bhatti’s portfolio</a>. Built with CSS 3D transforms and JavaScript. Typography set in Instrument Serif, DM Sans and Space Mono.</p><p>Choose an app in the dock to open it. Drag a title bar to move a window or double-click to resize it. Exit returns to the desk.</p>'
+  if(i===5)main.innerHTML='<h2>Recycle <em>Bin</em></h2>The bin is empty.'
 }
-$('#enter').onclick = toggle
-$('#help').onclick = () => help.showModal()
-$('dialog button').onclick = () => help.close()
-$('#sound').onclick = (e) => {
-  sound = !sound
-  tone()
-  e.currentTarget.title = sound ? 'Mute sound' : 'Enable sound'
-  e.currentTarget.setAttribute('aria-label', e.currentTarget.title)
-  $('#waves').setAttribute(
-    'd',
-    sound ? 'M15 8q4 4 0 8m3-11q7 7 0 14' : 'm16 9 6 6m0-6-6 6',
-  )
+function sync(){
+  const top=windows.filter(w=>w&&!w.hidden).sort((a,b)=>b.style.zIndex-a.style.zIndex)[0]
+  if(top)focusApp(windows.indexOf(top))
+  else $('#active').textContent='Desktop'
 }
-if (!document.fullscreenEnabled) $('#full').hidden = true
-$('#full').onclick = () =>
-  document.fullscreenElement
-    ? document.exitFullscreen()
-    : document.documentElement.requestFullscreen()
-document.addEventListener('keydown', (e) => {
-  if (help.open) return
-  if (e.key === 'Escape' && open && (!win.hidden || zoom))
-    win.hidden ? toggle() : closeWindow()
-  if (e.key === 'Enter' && !open && e.target === document.body) toggle()
+for(const selector of ['aside','footer'])apps.forEach((name,i)=>{
+ if(selector==='aside'&&i===5)return
+ const b=document.createElement('button')
+ b.title=name
+ b.setAttribute('aria-label',name)
+ b.innerHTML=icon(i)+(selector==='aside'?name:'')
+ b.onclick=()=>openApp(i)
+ $(selector).append(b)
 })
-const clock = () =>
-  ($('time').textContent = new Date().toLocaleTimeString('en-US', {
-    hour: 'numeric',
-    minute: '2-digit',
-  }))
-clock()
-setInterval(clock, 10000)
-try {
-  const { createRoom } = await import('./room.js')
-  zoom = createRoom($('#room'), toggle)
-  if (open) zoom(true, () => {})
-} catch (error) {
-  console.warn(error)
-  document.body.classList.add('simple')
-  if (!open) toggle()
-  $('footer').hidden = true
+$('#desktop').onclick=e=>{if(e.target.dataset.page)go(e.target.dataset.page)}
+$('#help').onclick=()=>openApp(4)
+$('#view').onclick=()=>{if(!windows[current]||windows[current].hidden)openApp(0);windows[current].classList.toggle('max')}
+function clock(){
+ const now=new Date()
+ $('time').textContent=now.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+'　'+now.toTimeString().slice(0,5)
 }
+clock()
+setInterval(clock,10000)
+function size(){
+ scene.style.setProperty('--size',Math.min(innerWidth/550,innerHeight/880))
+ if(innerWidth<=800)windows.forEach(w=>{if(w)w.style.left=w.style.top=''})
+}
+size()
+addEventListener('resize',size)
+const intro=$('#intro')
+let zoom
+intro.onclick=async(e)=>{
+ if(e?.target===$('#room') && e.detail)return
+ if(intro.disabled)return
+ intro.disabled=true
+ if(zoom){
+   await new Promise(resolve=>zoom(true,resolve))
+ }else if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   const from=getComputedStyle(scene).transform
+   scene.style.animation='none'
+   await scene.animate([{transform:from},{transform:'scale(1.5) rotateX(-8deg) translateY(55px)',offset:.55},{transform:'scale('+Math.max(innerWidth/72,innerHeight/55)+') translateY(66px)'}],{duration:1450,easing:'ease-in-out',fill:'forwards'}).finished
+ }
+ intro.hidden=true
+ $('#desktop').hidden=false
+ openApp(0)
+}
+$('#exit').onclick=()=>{
+ $('#desktop').hidden=true
+ scene.getAnimations().forEach(a=>a.cancel())
+ scene.style.animation=''
+ intro.disabled=intro.hidden=false
+ if(zoom){
+   intro.disabled=true
+   zoom(false,()=>{intro.disabled=false;intro.focus()})
+ }else intro.focus()
+}
+intro.focus()
+
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape' && intro.hidden){
+   const win=windows[current]
+   if(win&&!win.hidden)win.querySelector('[aria-label="Minimize"]').click()
+   else $('#exit').click()
+ }
+})
+import('./room.js').then(({createRoom})=>{
+ if(intro.hidden||intro.disabled)return
+ const canvas=$('#room')
+ zoom=createRoom(canvas,()=>intro.click())
+ canvas.hidden=false
+ canvas.dataset.engine='Three.js'
+ scene.hidden=true
+}).catch(()=>{scene.hidden=false})
