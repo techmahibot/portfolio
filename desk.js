@@ -42,7 +42,7 @@ box(0,-66,-22,79,72,66,'#ce90a9')
 box(0,-66,15,98,84,28,pink)
 plane(0,-66,30,82,67,'','linear-gradient(130deg,#9a647b,#fcdbe3)',5)
 plane(0,-66,31,75,59,'','linear-gradient(#f1b7d0 8%,#fff 8%)',4)
-plane(18,-69,32,27,30,'','url(mahi.jpg) center/cover',2)
+plane(18,-69,32,27,30,'',(import.meta.env?'url(mahi.jpg)':'url(./public/mahi.jpg)')+' center/cover',2)
 plane(-17,-73,32,32,12,'','transparent').innerHTML='<i style="font:italic 9px Georgia;color:#ce186c">Hi, I’m Mahi</i>'
 plane(-18,-58,32,26,12,'','repeating-linear-gradient(#999 0 1px,transparent 1px 4px)')
 box(0,6,53,91,8,29,pink)
