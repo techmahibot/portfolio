@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#fceaf0">
 <title>Mahi Manjari Singh — Portfolio</title>
 <meta name="description" content="Explore Mahi’s desktop. Software projects, offline AI and computer science in Bengaluru.">
-<link rel="stylesheet" href="style.css">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css?v=2">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@400;700&family=VT323&display=swap" rel="stylesheet">
 </head>
 <body>
 <div id="desktop" hidden>
@@ -17,5 +17,13 @@
 <button id="intro" aria-label="Enter Mahi’s portfolio">
 <canvas id="room" aria-hidden="true" hidden></canvas><span id="scene" aria-hidden="true"></span><span class="prompt">Click anywhere to begin</span>
 </button>
-<script type="module" src="./main.js"></script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module" src="./main.js?v=2"></script>
 </body></html>
