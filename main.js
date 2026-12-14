@@ -1,5 +1,6 @@
-import '@fontsource/vt323/latin-400.css'
-import {scene} from './desk.js'
+import {scene} from './desk.js?v=2'
+// Branch deployments serve public/ in place. Vite serves its contents at the root.
+const assets = import.meta.env ? './' : './public/'
 const $=selector=>document.querySelector(selector)
 const github='https://github.com/techmahibot'
 const email='mahisinghparashar@gmail.com'
@@ -11,7 +12,7 @@ const projects=[
  ['PharmaFlow','pharma_flow','pharma','JavaScript · Firestore · Chart.js','I brought stock counts and expiry dates into one dashboard so pharmacy staff can spot products that need attention before placing the next order.']
 ]
 const tools='<h3>Languages</h3>Python · JavaScript · TypeScript · SQL · HTML · CSS<h3>Frameworks & libraries</h3>React · Next.js · Express · FastAPI · Flask<h3>Tools & databases</h3>Git · Ollama · Prisma · PostgreSQL · SQLite · Firestore'
-const portrait='<img class="portrait" src="mahi.jpg" alt="Mahi Manjari Singh in lavender ASCII art">'
+const portrait='<img class="portrait" src="'+assets+'mahi.jpg" alt="Mahi Manjari Singh in lavender ASCII art">'
 const summary=projects.map(([name,repo,id,stack,copy])=>'<h3><a href="'+github+'/'+repo+'">'+name+' ↗</a> · '+stack+'</h3><p>'+copy+'</p>').join('')
 const facts=['✦|B.Tech CSE at <b>Newton School of Technology</b>','⌖|Based in <b>Bengaluru, India</b>','⌘|Offline document assistant · <b>LocalMind AI</b>','✚|Lab report comparison · <b>MediBridge</b>','◷|Study planning · <b>CampusPilot AI</b>'].map(line=>{
  const [icon,copy]=line.split('|')
@@ -20,13 +21,13 @@ const facts=['✦|B.Tech CSE at <b>Newton School of Technology</b>','⌖|Based i
 const pages={
  Home:`<div class="hero"><div><h1>Hi, I'm <em>Mahi</em></h1><span class="tag">Frontend Developer</span><span class="tag">CSE Student</span>${facts}
  <div class="actions"><button class="pill" data-page="Resume">View resume</button><button class="pill light" data-page="Projects">See my work</button></div></div>
- <div class="photos">${portrait}<img src="project-localmind.svg" alt="LocalMind AI"><img src="project-medibridge.svg" alt="MediBridge"><img src="dino-run.svg" alt="My pixel dinosaur under a violet sky"></div></div>
+ <div class="photos">${portrait}<img src="${assets}project-localmind.svg" alt="LocalMind AI"><img src="${assets}project-medibridge.svg" alt="MediBridge"><img src="${assets}dino-run.svg" alt="My pixel dinosaur under a violet sky"></div></div>
  <section><h2>What I’ve <em>worked on</em></h2>${summary}</section><section><h2>What I <em>work with</em></h2>${tools}</section>`,
  About:`<h2>About <em>me</em></h2><p>I’m Mahi Manjari Singh, a computer science student at Newton School of Technology in Bengaluru. I like building tools around small questions I keep running into. Where did this number in a report come from? What can I finish in the hour before my next class?</p>
  <p>Those questions led me to MediBridge and CampusPilot. My favorite part of MediBridge is a small detail. When you click a reading, you can go straight to the page it came from.</p>
- <img class="wide" src="dino-run.svg" alt="A silver pixel dinosaur with a pink bow">
+ <img class="wide" src="${assets}dino-run.svg" alt="A silver pixel dinosaur with a pink bow">
  <p>With LocalMind AI, I worked on the other side of the screen, connecting a browser to a model running on a local machine. Seeing the first words appear while the rest of the answer was still being generated made streaming click for me.</p><button class="pill" data-page="Projects">See my work</button>`,
- Projects:'<h2>What I’ve <em>built</em></h2><div class="cards">'+projects.map(([name,repo,id,stack,copy],i)=>`<div class="card">${i?'':'<span class="tag">FEATURED</span>'}<h3>${name}</h3><small class="accent">${stack}</small><img src="project-${id}.svg" alt="${name} preview"><p>${copy}</p><a href="${github}/${repo}">View on GitHub ↗</a> ${i===1?'<a href="https://medibridge-fawn-three.vercel.app">Live demo ↗</a>':''}</div>`).join('')+'</div>',
+ Projects:'<h2>What I’ve <em>built</em></h2><div class="cards">'+projects.map(([name,repo,id,stack,copy],i)=>`<div class="card">${i?'':'<span class="tag">FEATURED</span>'}<h3>${name}</h3><small class="accent">${stack}</small><img src="${assets}project-${id}.svg" alt="${name} preview"><p>${copy}</p><a href="${github}/${repo}">View on GitHub ↗</a> ${i===1?'<a href="https://medibridge-fawn-three.vercel.app">Live demo ↗</a>':''}</div>`).join('')+'</div>',
  Contact:`<div class="contact"><div><h2>Let's <em>talk</em></h2><p>Have a project in mind or a question about something I built? I’d love to hear from you.</p><form id="contact">
  <label>Name<input required name="sender" autocomplete="name" placeholder="Alice"></label><label>Email<input type="email" name="email" required autocomplete="email" placeholder="alice@company.com"></label>
  <label>Message<textarea name="message" required rows="5" placeholder="Tell me about your idea…"></textarea></label><button class="pill">Open email draft ↗</button></form><button id="copy" class="accent" style="margin-top:14px">Copy email</button></div><div>${portrait}${links}</div></div>`,
@@ -192,11 +193,19 @@ document.addEventListener('keydown',e=>{
    else $('#exit').click()
  }
 })
-import('./room.js').then(({createRoom})=>{
+import('./room.js?v=2').then(({createRoom})=>{
  if(intro.hidden||intro.disabled)return
  const canvas=$('#room')
  zoom=createRoom(canvas,()=>intro.click())
  canvas.hidden=false
  canvas.dataset.engine='Three.js'
  scene.hidden=true
-}).catch(()=>{scene.hidden=false})
+  canvas.addEventListener('webglcontextlost',()=>{
+    zoom=null
+    canvas.hidden=true
+    scene.hidden=false
+  })
+}).catch(error=>{
+  console.warn('Using the CSS desk',error)
+  scene.hidden=false
+})
