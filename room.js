@@ -57,8 +57,8 @@ export function createRoom(canvas, enter, project) {
       p,
     )
   }
-  const pink = 0xf6aec9,
-    rose = 0xc27494,
+  const pink = 0xeeb7cc,
+    rose = 0xb27c92,
     ink = 0x393238,
     metal = 0x79767b,
     white = 0xfff6eb
@@ -137,60 +137,92 @@ export function createRoom(canvas, enter, project) {
   const desk = group(0, 3.3, 0)
   // Computer and CRT
   shadow(0, 0, -0.45, 4.5, 3.2, 0.96, desk)
-  box(2.6, 0.14, 1.83, ink, 0, 0.08, -0.48, 0.04, desk)
-  box(2.83, 0.73, 2, pink, 0, 0.465, -0.48, 0.08, desk)
-  box(2.68, 0.58, 0.045, 0xe89fbb, 0, 0.46, 0.52, 0.035, desk)
-  box(0.76, 0.2, 0.04, rose, 0.82, 0.46, 0.55, 0.02, desk)
-  box(0.59, 0.045, 0.03, ink, 0.82, 0.48, 0.572, 0, desk)
-  box(0.12, 0.042, 0.04, pink, 1.06, 0.404, 0.575, 0, desk)
-  for (let i = 0; i < 9; i++)
-    box(0.035, 0.17, 0.02, rose, -1.1 + i * 0.068, 0.46, 0.55, 0, desk)
-  cyl(
-    0.049,
-    0.03,
-    new T.MeshBasicMaterial({ color: 0xaaffb3 }),
-    -0.29,
-    0.46,
-    0.56,
-    desk,
-  ).rotation.x = PI / 2
-  shadow(0, 0.83, -0.42, 2.9, 2, 0.65, desk)
-  box(1.7, 0.1, 1.28, rose, 0, 0.89, -0.43, 0.04, desk)
-  cyl(0.58, 0.23, pink, 0, 1, -0.43, desk)
-  box(2.37, 1.9, 1.55, 0xe79bb8, 0, 2.21, -0.64, 0.21, desk)
-  for (let i = 0; i < 11; i++)
-    box(0.02, 0.45, 0.035, rose, -1.185, 2.42, -1.08 + i * 0.07, 0, desk)
-  box(2.82, 2.31, 0.77, pink, 0, 2.23, 0.16, 0.13, desk)
-  box(2.39, 1.86, 0.08, rose, 0, 2.26, 0.542, 0.063, desk)
-  box(2.29, 1.76, 0.08, ink, 0, 2.26, 0.572, 0.049, desk)
+  // Low desktop chassis with a flush drive and recessed power switch.
+  box(2.58,.1,1.83,ink,0,.05,-.48,.02,desk)
+  box(2.8,.76,2,pink,0,.46,-.48,.045,desk)
+  box(.78,.265,.016,rose,.87,.405,.527,.008,desk)
+  box(.75,.228,.02,0xdfa6bc,.87,.405,.54,.009,desk)
+  box(.59,.034,.016,0x794c5d,.87,.445,.553,.006,desk)
+  box(.125,.038,.023,pink,1.094,.338,.561,.007,desk)
+  for(let i=0;i<3;i++)box(.038,.012,.01,rose,.59+i*.053,.337,.554,0,desk)
+  mesh(new T.TorusGeometry(.055,.008,8,30,PI*1.65),rose,-1.14,.572,.525,desk).rotation.z=PI*.675
+  box(.014,.052,.009,rose,-1.14,.61,.526,0,desk)
+  shadow(0,.842,-.4,2.9,2,.65,desk)
+  box(1.7,.078,1.37,0xd599af,0,.88,-.43,.024,desk)
+  cyl(.53,.2,pink,0,1,-.43,desk)
+  box(2.39,.22,1.78,pink,0,1.125,-.36,.028,desk)
+  box(2.36,1.96,1.42,0xe1a6bc,0,2.24,-.67,.08,desk)
+  for(const side of [-1,1])for(let i=0;i<12;i++)
+    box(.014,.46,.035,rose,side*1.18,2.47,-1.19+i*.076,.004,desk)
+  box(2.82,2.33,.68,pink,0,2.26,.197,.035,desk)
+  // A continuous sloping bezel surrounds the inset glass.
+  const rimPoints=[],rimFaces=[]
+  for(const [w,h,z] of [[1.409,1.164,.523],[1.391,1.146,.691],[1.37,1.125,.711],[1.26,1.02,.711],[1.121,.849,.606]]){
+    const n=rimPoints.length/3
+    rimPoints.push(-w,h,z,-w,-h,z,w,-h,z,w,h,z)
+    if(n)for(let i=0;i<4;i++){
+      const a=n+i,b=n+(i+1)%4
+      rimFaces.push(a-4,b-4,b,a-4,b,a)
+    }
+  }
+  const bezel=new T.BufferGeometry()
+  bezel.setAttribute('position',new T.Float32BufferAttribute(rimPoints,3))
+  bezel.setIndex(rimFaces)
+  const facets=bezel.toNonIndexed()
+  facets.computeVertexNormals()
+  mesh(facets,pink,0,2.26,0,desk)
+  box(2.25,1.704,.07,0x49393f,0,2.26,.573,.014,desk)
+  cyl(.018,.016,0x754452,1.27,1.226,.713,desk).rotation.x=PI/2
   const screen = document.createElement('canvas')
   screen.width = 880
   screen.height = 660
   const display = new T.CanvasTexture(screen),
     c = screen.getContext('2d')
   display.colorSpace = T.SRGBColorSpace
+  const photo=new Image()
+  photo.onload=()=>{paint();render()}
+  photo.src=(import.meta.env?'./':'./public/')+'mahi.jpg'
   function paint() {
     c.fillStyle = '#ffdfeb'
     c.fillRect(0, 0, 880, 660)
-    c.fillStyle = '#c74373'
-    ;[
-      '01100110',
-      '11111111',
-      '11111111',
-      '01111110',
-      '00111100',
-      '00011000',
-    ].forEach((row, y) =>
-      [...row].forEach((v, x) => {
-        if (+v) c.fillRect(360 + x * 20, 148 + y * 20, 20, 20)
-      }),
-    )
-    c.fillStyle = '#462236'
-    c.textAlign = 'center'
-    c.font = '136px VT323'
-    c.fillText('Mahi Singh', 440, 409)
-    c.font = '58px VT323'
-    c.fillText('Welcome to my desk', 440, 496)
+    // Miniature home view on the glass before the interactive overlay takes over.
+    c.fillStyle='#fff'
+    c.fillRect(0,0,880,22)
+    c.fillRect(84,40,714,511)
+    c.strokeStyle='#342b35'
+    c.lineWidth=3
+    c.strokeRect(84,40,714,511)
+    c.fillStyle='#efb1cc'
+    c.fillRect(86,42,710,18)
+    c.fillStyle='#242027'
+    c.font='22px Georgia'
+    c.fillText('Mahi’s Portfolio',100,94)
+    c.font='16px Arial'
+    c.fillText('Home       About       Projects       Contact',448,94)
+    c.font='54px Georgia'
+    c.fillText("Hi, I'm",120,182)
+    c.fillStyle='#d51972'
+    c.font='italic 54px Georgia'
+    c.fillText('Mahi',280,182)
+    for(let i=0;i<5;i++){
+      c.fillStyle='#db3779'
+      c.fillRect(23,51+i*65,22,22)
+      c.fillRect(123,255+i*34,13,13)
+      c.fillStyle='#54454c'
+      c.fillRect(149,259+i*34,217+i%3*29,5)
+    }
+    c.fillStyle='#d51972'
+    c.fillRect(121,200,180,20)
+    c.fillRect(121,446,88,28)
+    c.fillStyle='#382844'
+    c.fillRect(485,140,273,316)
+    if(photo.naturalWidth)c.drawImage(photo,485,140,273,273)
+    c.fillStyle='white'
+    c.fillRect(302,606,276,43)
+    for(let i=0;i<6;i++){
+      c.fillStyle=i%2?'#ac4a80':'#efafca'
+      c.fillRect(319+i*44,617,21,21)
+    }
     for (let i = 0; i < 660; i += 5) {
       c.fillStyle = '#60244012'
       c.fillRect(0, i, 880, 2)
@@ -207,28 +239,18 @@ export function createRoom(canvas, enter, project) {
     desk,
   )
   panel.castShadow = false
-  for (let i = 0; i < 3; i++)
-    box(0.08, 0.043, 0.03, rose, 0.91 + i * 0.115, 1.24, 0.55, 0.01, desk)
-  // Keyboard, mouse and cables
-  box(2.72, 0.085, 0.81, rose, 0, 0.06, 1.28, 0.04, desk)
-  for (let row = 0; row < 5; row++)
-    for (let i = 0; i < 17; i++) {
-      if (row === 4 && i > 4 && i < 12) continue
-      const space = row === 4 && i === 4
-      box(
-        space ? 1.21 : 0.14,
-        0.08,
-        0.128,
-        i === 0 && !row ? rose : pink,
-        space ? -0.077 : (i - 8) * 0.154,
-        0.137,
-        0.99 + row * 0.147,
-        0.016,
-        desk,
-      )
-    }
-  box(0.45, 0.205, 0.64, pink, 1.72, 0.11, 1.27, 0.1, desk)
-  box(0.028, 0.03, 0.12, rose, 1.72, 0.208, 1.16, 0.01, desk)
+  // Full-width keyboard with alphanumeric block, spacebar and number pad.
+  box(3.06,.085,.92,0xd294af,-.14,.06,1.26,.036,desk)
+  box(3.04,.05,.9,pink,-.14,.108,1.26,.024,desk)
+  for(let row=0;row<5;row++)for(let i=0;i<20;i++){
+    if(row===4&&i>3&&i<11)continue
+    const space=row===4&&i===3
+    box(space?1.137:.131,.075,.139,0xf2bdd2,
+      -1.53+(space?6.5:i)*.144+(i>=16?.054:0),.167,.936+row*.159,.012,desk)
+  }
+  box(.46,.2,.69,pink,1.72,.106,1.27,.085,desk)
+  box(.009,.008,.22,rose,1.72,.207,1.146,.003,desk)
+  box(.39,.009,.008,rose,1.72,.207,1.258,.003,desk)
   wire(
     [
       [1.72, 0.11, 1],
@@ -293,17 +315,35 @@ export function createRoom(canvas, enter, project) {
       page,
     )
   for (let i = 0; i < 2; i++) {
-    const b = group(2 + i * 0.57, 0, -1, desk)
+    const b = group(2.32 + i * 0.65, 0, -1, desk)
     box(0.45, 1.59, 1.08, 0xe4d4c5, 0, 0.8, 0, 0, b)
     for (const x of [-0.24, 0.24]) box(0.035, 1.68, 1.17, ink, x, 0.84, 0, 0, b)
     box(0.5, 1.68, 0.05, 0x41312d, 0, 0.84, 0.58, 0, b)
     cyl(0.116, 0.03, metal, 0, 0.26, 0.615, b).rotation.x = PI / 2
     cyl(0.084, 0.03, 0x20181c, 0, 0.26, 0.622, b).rotation.x = PI / 2
   }
-  shadow(2.63, 0, 0.59, 1.3, 1, 0.85, desk)
-  cyl(0.256, 0.65, white, 2.63, 0.33, 0.59, desk, 0.23)
-  cyl(0.22, 0.01, 0x57372a, 2.63, 0.656, 0.59, desk)
-  mesh(new T.TorusGeometry(0.16, 0.046, 10, 30), white, 2.92, 0.35, 0.59, desk)
+  const cup=group(2.65,0,.61,desk)
+  shadow(0,0,0,1.38,1,.8,cup)
+  const profile=[[0,.016],[.195,.016],[.232,.028],[.244,.065],[.27,.651],[.263,.677],[.246,.68],[.231,.666],[.225,.54],[0,.54]]
+  mesh(new T.LatheGeometry(profile.map(([x,y])=>new T.Vector2(x,y)),48),white,0,0,0,cup)
+  cyl(.227,.015,new T.MeshStandardMaterial({color:0x452516,roughness:.23}),0,.612,0,cup)
+  mesh(new T.TorusGeometry(.145,.04,14,36),white,.31,.363,0,cup).scale.y=1.28
+  // Soft particles rise along three curling paths, expanding and fading in the air.
+  const puff=document.createElement('canvas')
+  puff.width=puff.height=96
+  const brush=puff.getContext('2d')
+  const mist=brush.createRadialGradient(48,48,0,48,48,48)
+  mist.addColorStop(0,'#fffefa')
+  mist.addColorStop(.48,'#fffefa68')
+  mist.addColorStop(1,'#fffefa00')
+  brush.fillStyle=mist
+  brush.fillRect(0,0,96,96)
+  const vapor=new T.CanvasTexture(puff)
+  const steam=Array.from({length:54},(_,i)=>{
+    const sprite=new T.Sprite(new T.SpriteMaterial({map:vapor,transparent:true,depthWrite:false}))
+    cup.add(sprite)
+    return sprite
+  })
   // Swivel chair
   const chair = group(1.18, 0, 3.08)
   chair.rotation.y = 0.78
@@ -334,12 +374,14 @@ export function createRoom(canvas, enter, project) {
     0.075
   box(0.51, 0.56, 0.23, metal, 0, 3.55, 1.44, 0.06, chair)
   // Curved leaves
-  const pot = group(4.86, 0, -0.77)
+  const pot = group(5.16, 0, -0.77)
   shadow(0, 0, 0, 2.7, 2.5, 0.64, pot)
-  cyl(0.75, 1.16, 0xd3b9a7, 0, 0.59, 0, pot, 0.51)
+  cyl(0.75, 1.16, 0xf1eae5, 0, 0.59, 0, pot, 0.51)
   cyl(0.69, 0.04, ink, 0, 1.16, 0, pot)
+  const foliage=[]
   for (let i = 0; i < 13; i++) {
-    const branch = group(0, 0, 0, pot)
+    const pivot=group(0,1.15,0,pot)
+    const branch = group(0, -1.15, 0, pivot)
     branch.rotation.y = 2.4 * i
     const h = 1.7 + i * 0.235,
       len = 1.18 + 0.38 * sin(i * 4)
@@ -357,7 +399,7 @@ export function createRoom(canvas, enter, project) {
       indices = []
     for (let j = 0; j <= 18; j++) {
       const t = j / 18,
-        w = 0.315 * sin(PI * t) ** 0.68
+        w = .36 * sin(PI*t)**.68 * (j>8 && j%3===0?.75:1)
       for (let k = -1; k <= 1; k++)
         points.push(
           0.32 + t * len,
@@ -374,12 +416,13 @@ export function createRoom(canvas, enter, project) {
     }
     const geo = new T.BufferGeometry()
     geo.setAttribute('position', new T.Float32BufferAttribute(points, 3))
+    foliage.push({pivot,geo,rest:geo.attributes.position.array.slice()})
     geo.setIndex(indices)
     geo.computeVertexNormals()
     mesh(
       geo,
       new T.MeshStandardMaterial({
-        color: [0x468257, 0x60a96b, 0x346d46][i % 3],
+        color: [0x61a778, 0x80bc86, 0x43825d][i % 3],
         side: T.DoubleSide,
       }),
       0,
@@ -405,9 +448,9 @@ export function createRoom(canvas, enter, project) {
     camera.fov=2*Math.atan(height/(2*radius))*180/PI
     camera.updateProjectionMatrix()
     const a=angle*(1-near)-px*.065*deskView
-    const b=tilt*(1-near)+(.16+py*.052)*deskView
+    const b=tilt*(1-near)+(.205+py*.052)*deskView
     target.set(.38*(1-near)+px*Math.min(.62,aspect*.38)*deskView,
-      2.79*(1-near)+(4.89-py*.33)*deskView+5.56*zoom,.49+.124*near)
+      2.79*(1-near)+(4.80-py*.33)*deskView+5.56*zoom,.49+.124*near)
     camera.position.set(radius*sin(a)*cos(b),radius*sin(b),radius*cos(a)*cos(b)).add(target)
     camera.lookAt(target)
     chair.visible=t<.44
@@ -447,14 +490,53 @@ export function createRoom(canvas, enter, project) {
     drag=null
     if(click)enter()
   }
+  let wind=0,previousAngle=angle,previousX=0,elapsed=0
+  function air(dt){
+    const seconds=dt*.001
+    elapsed+=seconds
+    const time=elapsed
+    // More movement for a fast drag, with a gentle return to the idle breeze.
+    const rate=(angle-previousAngle+.48*(px-previousX))/Math.max(seconds,.008)
+    previousAngle=angle
+    previousX=px
+    wind=mix(wind,T.MathUtils.clamp(rate,-2,2),1-Math.exp(-seconds*4))
+    const gust=.64*sin(1.76*time)+.32*sin(3.18*time+.8)+.55*wind
+    foliage.forEach(({pivot,geo,rest},i)=>{
+      const phase=i*.74
+      pivot.rotation.z=(.041+.002*i)*(gust+.42*sin(time*2.06+phase))
+      pivot.rotation.x=.033*cos(time*1.6+phase)+.018*wind
+      const attr=geo.attributes.position
+      for(let k=0;k<attr.count;k++){
+        const f=Math.floor(k/3)/18
+        const ripple=.105*sin(time*3.25+phase-f*2.4)+.052*gust
+        attr.setY(k,rest[3*k+1]+f*f*ripple+rest[3*k+2]*.2*f*cos(time*2.5+phase))
+      }
+      attr.needsUpdate=true
+      geo.computeVertexNormals()
+    })
+    steam.forEach((p,i)=>{
+      const strand=i%3
+      const u=(i/54+time*(.47+.043*strand))%1
+      const phase=4.6*u-2.7*time+strand*2
+      const width=.092+u*.25
+      p.position.set((strand-1)*.078+(.022+.061*u)*sin(phase)+u*u*(.13+.06*gust),
+        .636+u*(1.02+.12*strand),.041*cos(phase+strand))
+      p.scale.set(width,width*1.95,1)
+      p.material.opacity=.15*Math.min(1,7*u)*Math.pow(1-u,1.26)
+      p.material.rotation=.38*cos(phase)
+    })
+  }
+  air(0)
+  render()
   function orbit(now){
     const dt=Math.min(64,now-last)
     last=now
+    if(!document.hidden&&!reduced.matches&&t<2)air(dt)
     if(!moving&&!document.hidden&&!reduced.matches){
-      if(!t&&!drag){
-        angle+=dt*.00019
+      if(!t){
+        if(!drag)angle+=dt*.00019
         render()
-      }else if(t===1&&Math.abs(aimX-px)+Math.abs(aimY-py)>.0005){
+      }else if(t===1){
         const gain=1-Math.exp(-dt/145)
         px=mix(px,aimX,gain)
         py=mix(py,aimY,gain)

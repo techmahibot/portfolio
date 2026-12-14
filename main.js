@@ -270,7 +270,7 @@ document.addEventListener('keydown',e=>{
     else travel(1)
   }
 })
-import('./room.js?v=desk3').then(({createRoom})=>{
+import('./room.js?v=breeze1').then(({createRoom})=>{
  if(stop||busy)return
  const canvas=$('#room')
  camera=createRoom(canvas,()=>intro.click(),project)
