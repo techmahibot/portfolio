@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mahi Singh — Portfolio</title>
+    <meta
+      name="description"
+      content="Explore Mahi Singh’s retro desktop. Frontend developer and computer science student in Bengaluru."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'><text y='23' font-size='24'>🖥️</text></svg>"
+    />
+  </head>
+  <body>
+    <canvas id="room" aria-hidden="true"></canvas>
+    <header>
+      <button id="sound" title="Enable sound" aria-label="Enable sound">
+        <svg viewBox="0 0 24 24">
+          <path d="M2 9h4l6-5v16l-6-5H2Z" fill="currentColor" />
+          <path id="waves" d="m16 9 6 6m0-6-6 6" />
+        </svg>
+      </button>
+      <button id="help" title="Help" aria-label="Help">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M9 9a3 3 0 1 1 4 3q-1 .5-1 2m0 2v2" />
+        </svg>
+      </button>
+      <button id="full" title="Fullscreen" aria-label="Fullscreen">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" />
+        </svg>
+      </button>
+    </header>
+    <main id="desktop" hidden>
+      <nav><strong>♥ Mahi OS</strong><time></time></nav>
+      <section id="icons"></section>
+      <article hidden>
+        <div class="bar">
+          <strong></strong><button aria-label="Close window">×</button>
+        </div>
+        <div id="content"></div>
+      </article>
+    </main>
+    <footer>
+      <button id="enter">
+        <svg viewBox="0 0 22 24">
+          <path d="M3 2v17l5-4 4 7 4-2-4-7h7Z" fill="white" /></svg
+        ><span>Enter desktop</span>
+      </button>
+    </footer>
+    <dialog>
+      <div class="bar">Help<button aria-label="Close help">×</button></div>
+      <div class="instructions">
+        Welcome to Mahi’s desk!
+        <p>
+          Drag to rotate the desk. Click the computer or press Enter to zoom in.
+        </p>
+        Choose an icon to open a window. Press Esc to close it or return to the
+        desk.
+      </div>
+    </dialog>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>

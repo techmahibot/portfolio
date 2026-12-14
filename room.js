@@ -1,0 +1,478 @@
+import * as T from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+
+export function createRoom(canvas, enter) {
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true })
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = T.PCFShadowMap
+  renderer.shadowMap.autoUpdate = false
+  renderer.shadowMap.needsUpdate = true
+  const scene = new T.Scene(),
+    camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 80)
+  const { PI, sin, cos } = Math
+  const group = (x, y, z, parent = scene) => {
+    const g = new T.Group()
+    g.position.set(x, y, z)
+    parent.add(g)
+    return g
+  }
+  const materials = new Map()
+  function mesh(geo, color, x, y, z, p = scene) {
+    if (!materials.has(color))
+      materials.set(
+        color,
+        color.isMaterial
+          ? color
+          : new T.MeshStandardMaterial({ color, roughness: 0.76 }),
+      )
+    const m = new T.Mesh(geo, materials.get(color))
+    m.position.set(x, y, z)
+    m.castShadow = m.receiveShadow = true
+    p.add(m)
+    return m
+  }
+  const box = (w, h, d, c, x, y, z, r = 0, p) =>
+    mesh(
+      r ? new RoundedBoxGeometry(w, h, d, 3, r) : new T.BoxGeometry(w, h, d),
+      c,
+      x,
+      y,
+      z,
+      p,
+    )
+  const cyl = (r, h, c, x, y, z, p, b = r) =>
+    mesh(new T.CylinderGeometry(r, b, h, 32), c, x, y, z, p)
+  function wire(points, r, c, p) {
+    return mesh(
+      new T.TubeGeometry(
+        new T.CatmullRomCurve3(points.map((a) => new T.Vector3(...a))),
+        36,
+        r,
+        8,
+      ),
+      c,
+      0,
+      0,
+      0,
+      p,
+    )
+  }
+  const pink = 0xf6aec9,
+    rose = 0xc27494,
+    ink = 0x393238,
+    metal = 0x79767b,
+    white = 0xfff6eb
+  const light = new T.DirectionalLight(0xfff4e9, 2.12)
+  light.position.set(-4, 11, 5)
+  light.castShadow = true
+  Object.assign(light.shadow.camera, {
+    left: -8,
+    right: 8,
+    top: 8,
+    bottom: -8,
+    near: 0.1,
+    far: 30,
+  })
+  light.shadow.mapSize.set(2048, 2048)
+  light.shadow.normalBias = 0.012
+  light.shadow.radius = 5
+  const rim = new T.DirectionalLight(0xfff1ff, 1.5)
+  rim.position.set(3, 6, -4)
+  scene.add(light, rim, new T.HemisphereLight(0xfff9ff, 0xc7aaba, 1.65))
+  const floor = mesh(
+    new T.PlaneGeometry(100, 100),
+    new T.ShadowMaterial({ opacity: 0.036 }),
+    0,
+    0,
+    0,
+  )
+  floor.rotation.x = -PI / 2
+  floor.castShadow = false
+  const shade = document.createElement('canvas')
+  shade.width = shade.height = 128
+  const ctx = shade.getContext('2d'),
+    grad = ctx.createRadialGradient(64, 64, 0, 64, 64, 64)
+  grad.addColorStop(0, '#271e29')
+  grad.addColorStop(0.52, '#271e2980')
+  grad.addColorStop(1, '#271e2900')
+  ctx.fillStyle = grad
+  ctx.fillRect(0, 0, 128, 128)
+  const texture = new T.CanvasTexture(shade)
+  function shadow(x, y, z, w, d, opacity = 0.6, p) {
+    const m = mesh(
+      new T.PlaneGeometry(w, d),
+      new T.MeshBasicMaterial({
+        map: texture,
+        transparent: true,
+        opacity,
+        depthWrite: false,
+      }),
+      x,
+      y + 0.005,
+      z,
+      p,
+    )
+    m.rotation.x = -PI / 2
+    m.receiveShadow = m.castShadow = false
+  }
+  shadow(0.45, 0, -0.2, 11, 6, 0.68)
+  shadow(0, 0, 0, 9, 4, 0.35)
+  for (const x of [-3.72, 3.72]) {
+    for (const z of [-1.55, 1.55]) {
+      box(0.29, 3.18, 0.29, metal, x, 1.59, z, 0.018)
+      shadow(x, 0, z, 1.35, 1.35)
+      box(0.295, 0.08, 0.295, ink, x, 0.05, z)
+    }
+    box(0.16, 1.6, 3, 0xa6a3a4, x, 2.36, 0)
+  }
+  box(8, 0.18, 3.65, 0x373232, 0, 3.21, 0, 0.025)
+  box(7.4, 1.4, 0.14, metal, 0, 2.4, -1.56)
+  box(2.46, 1.64, 3, 0x656166, -2.38, 2.32, 0)
+  for (const y of [1.91, 2.71]) {
+    box(2.4, 0.75, 0.13, 0xa8a4a4, -2.38, y, 1.53, 0.02)
+    box(0.58, 0.07, 0.13, ink, -2.38, y + 0.13, 1.69, 0.03)
+    for (const x of [-2.64, -2.12])
+      box(0.06, 0.065, 0.15, ink, x, y + 0.13, 1.64)
+  }
+  const desk = group(0, 3.3, 0)
+  // Computer and CRT
+  shadow(0, 0, -0.45, 4.5, 3.2, 0.96, desk)
+  box(2.6, 0.14, 1.83, ink, 0, 0.08, -0.48, 0.04, desk)
+  box(2.83, 0.73, 2, pink, 0, 0.465, -0.48, 0.08, desk)
+  box(2.68, 0.58, 0.045, 0xe89fbb, 0, 0.46, 0.52, 0.035, desk)
+  box(0.76, 0.2, 0.04, rose, 0.82, 0.46, 0.55, 0.02, desk)
+  box(0.59, 0.045, 0.03, ink, 0.82, 0.48, 0.572, 0, desk)
+  box(0.12, 0.042, 0.04, pink, 1.06, 0.404, 0.575, 0, desk)
+  for (let i = 0; i < 9; i++)
+    box(0.035, 0.17, 0.02, rose, -1.1 + i * 0.068, 0.46, 0.55, 0, desk)
+  cyl(
+    0.049,
+    0.03,
+    new T.MeshBasicMaterial({ color: 0xaaffb3 }),
+    -0.29,
+    0.46,
+    0.56,
+    desk,
+  ).rotation.x = PI / 2
+  shadow(0, 0.83, -0.42, 2.9, 2, 0.65, desk)
+  box(1.7, 0.1, 1.28, rose, 0, 0.89, -0.43, 0.04, desk)
+  cyl(0.58, 0.23, pink, 0, 1, -0.43, desk)
+  box(2.37, 1.9, 1.55, 0xe79bb8, 0, 2.21, -0.64, 0.21, desk)
+  for (let i = 0; i < 11; i++)
+    box(0.02, 0.45, 0.035, rose, -1.185, 2.42, -1.08 + i * 0.07, 0, desk)
+  box(2.82, 2.31, 0.77, pink, 0, 2.23, 0.16, 0.13, desk)
+  box(2.39, 1.86, 0.08, rose, 0, 2.26, 0.542, 0.063, desk)
+  box(2.29, 1.76, 0.08, ink, 0, 2.26, 0.572, 0.049, desk)
+  const screen = document.createElement('canvas')
+  screen.width = 880
+  screen.height = 660
+  const display = new T.CanvasTexture(screen),
+    c = screen.getContext('2d')
+  display.colorSpace = T.SRGBColorSpace
+  function paint() {
+    c.fillStyle = '#ffdfeb'
+    c.fillRect(0, 0, 880, 660)
+    c.fillStyle = '#c74373'
+    ;[
+      '01100110',
+      '11111111',
+      '11111111',
+      '01111110',
+      '00111100',
+      '00011000',
+    ].forEach((row, y) =>
+      [...row].forEach((v, x) => {
+        if (+v) c.fillRect(360 + x * 20, 148 + y * 20, 20, 20)
+      }),
+    )
+    c.fillStyle = '#462236'
+    c.textAlign = 'center'
+    c.font = '136px VT323'
+    c.fillText('Mahi Singh', 440, 409)
+    c.font = '58px VT323'
+    c.fillText('Welcome to my desk', 440, 496)
+    for (let i = 0; i < 660; i += 5) {
+      c.fillStyle = '#60244012'
+      c.fillRect(0, i, 880, 2)
+    }
+    display.needsUpdate = true
+  }
+  paint()
+  const panel = mesh(
+    new T.PlaneGeometry(2.2, 1.65),
+    new T.MeshBasicMaterial({ map: display }),
+    0,
+    2.26,
+    0.614,
+    desk,
+  )
+  panel.castShadow = false
+  for (let i = 0; i < 3; i++)
+    box(0.08, 0.043, 0.03, rose, 0.91 + i * 0.115, 1.24, 0.55, 0.01, desk)
+  // Keyboard, mouse and cables
+  box(2.72, 0.085, 0.81, rose, 0, 0.06, 1.28, 0.04, desk)
+  for (let row = 0; row < 5; row++)
+    for (let i = 0; i < 17; i++) {
+      if (row === 4 && i > 4 && i < 12) continue
+      const space = row === 4 && i === 4
+      box(
+        space ? 1.21 : 0.14,
+        0.08,
+        0.128,
+        i === 0 && !row ? rose : pink,
+        space ? -0.077 : (i - 8) * 0.154,
+        0.137,
+        0.99 + row * 0.147,
+        0.016,
+        desk,
+      )
+    }
+  box(0.45, 0.205, 0.64, pink, 1.72, 0.11, 1.27, 0.1, desk)
+  box(0.028, 0.03, 0.12, rose, 1.72, 0.208, 1.16, 0.01, desk)
+  wire(
+    [
+      [1.72, 0.11, 1],
+      [1.85, 0.035, 0.48],
+      [1.69, 0.026, -0.63],
+      [1, 0.04, -1.57],
+      [0.5, 0.15, -1.45],
+    ],
+    0.021,
+    rose,
+    desk,
+  )
+  wire(
+    [
+      [-0.8, 0.05, 1],
+      [-1.52, 0.04, 0.72],
+      [-1.5, 0.03, -1.11],
+      [-1, 0.05, -1.54],
+    ],
+    0.02,
+    ink,
+    desk,
+  )
+  // Paper trays
+  function papers(x, y, z, count, angle) {
+    const pile = group(x, y, z, desk)
+    pile.rotation.y = angle
+    for (let i = 0; i < count; i++)
+      box(
+        1,
+        0.034,
+        1.25,
+        i % 3 ? 0xe7e0dc : white,
+        0,
+        i * 0.035 + 0.02,
+        0,
+        0,
+        pile,
+      ).rotation.y = sin(i) * 0.029
+    shadow(0, 0, 0, 1.7, 2, 0.75, pile)
+    return pile
+  }
+  for (let i = 0; i < 2; i++) {
+    const tray = group(-3.23, 0.04 + 0.46 * i, -0.42, desk)
+    box(1.32, 0.06, 1.62, 0x927d71, 0, 0, 0, 0.02, tray)
+    for (const x of [-0.63, 0.63])
+      box(0.055, 0.45, 1.47, 0xaf9b8e, x, 0.22, -0.07, 0.02, tray)
+    papers(-3.23, 0.08 + 0.46 * i, -0.43, i ? 13 : 6, 0)
+  }
+  papers(-2.02, 0, -0.67, 13, -0.25)
+  const page = papers(-2.58, 0, 1.02, 1, -0.69)
+  for (let i = 0; i < 10; i++)
+    box(
+      i % 3 ? 0.75 : 0.5,
+      0.002,
+      0.018,
+      0xb7afb4,
+      0,
+      0.039,
+      -0.46 + i * 0.09,
+      0,
+      page,
+    )
+  for (let i = 0; i < 2; i++) {
+    const b = group(2 + i * 0.57, 0, -1, desk)
+    box(0.45, 1.59, 1.08, 0xe4d4c5, 0, 0.8, 0, 0, b)
+    for (const x of [-0.24, 0.24]) box(0.035, 1.68, 1.17, ink, x, 0.84, 0, 0, b)
+    box(0.5, 1.68, 0.05, 0x41312d, 0, 0.84, 0.58, 0, b)
+    cyl(0.116, 0.03, metal, 0, 0.26, 0.615, b).rotation.x = PI / 2
+    cyl(0.084, 0.03, 0x20181c, 0, 0.26, 0.622, b).rotation.x = PI / 2
+  }
+  shadow(2.63, 0, 0.59, 1.3, 1, 0.85, desk)
+  cyl(0.256, 0.65, white, 2.63, 0.33, 0.59, desk, 0.23)
+  cyl(0.22, 0.01, 0x57372a, 2.63, 0.656, 0.59, desk)
+  mesh(new T.TorusGeometry(0.16, 0.046, 10, 30), white, 2.92, 0.35, 0.59, desk)
+  // Swivel chair
+  const chair = group(1.18, 0, 3.08)
+  chair.rotation.y = 0.78
+  shadow(0, 0, 0, 4.2, 3.7, 0.55, chair)
+  for (let i = 0; i < 5; i++) {
+    const arm = group(0, 0, 0, chair)
+    arm.rotation.y = (i * PI * 2) / 5
+    box(0.15, 0.14, 1.17, ink, 0, 0.35, 0.56, 0.028, arm).rotation.x = 0.1
+    cyl(0.12, 0.13, ink, 0, 0.13, 1.07, arm).rotation.z = PI / 2
+    shadow(0, 0, 1.07, 0.5, 0.5, 0.8, arm)
+  }
+  cyl(0.135, 1.35, ink, 0, 0.91, 0, chair)
+  cyl(0.195, 0.53, 0x4b484b, 0, 0.59, 0, chair)
+  box(1.46, 0.23, 1.53, ink, 0, 1.54, 0, 0.1, chair)
+  box(2.44, 0.59, 2.2, 0xddd2cc, 0, 1.87, 0, 0.225, chair)
+  wire(
+    [
+      [0, 1.54, 0.68],
+      [0, 1.54, 1.25],
+      [0, 1.72, 1.46],
+      [0, 3.65, 1.55],
+    ],
+    0.127,
+    metal,
+    chair,
+  )
+  box(2.12, 1.48, 0.48, 0xe4d9d4, 0, 3.55, 1.12, 0.225, chair).rotation.x =
+    0.075
+  box(0.51, 0.56, 0.23, metal, 0, 3.55, 1.44, 0.06, chair)
+  // Curved leaves
+  const pot = group(4.86, 0, -0.77)
+  shadow(0, 0, 0, 2.7, 2.5, 0.64, pot)
+  cyl(0.75, 1.16, 0xd3b9a7, 0, 0.59, 0, pot, 0.51)
+  cyl(0.69, 0.04, ink, 0, 1.16, 0, pot)
+  for (let i = 0; i < 13; i++) {
+    const branch = group(0, 0, 0, pot)
+    branch.rotation.y = 2.4 * i
+    const h = 1.7 + i * 0.235,
+      len = 1.18 + 0.38 * sin(i * 4)
+    wire(
+      [
+        [0, 1, 0],
+        [0.09, h * 0.5 + 0.54, 0],
+        [0.32, h, 0],
+      ],
+      0.026,
+      0x346043,
+      branch,
+    )
+    const points = [],
+      indices = []
+    for (let j = 0; j <= 18; j++) {
+      const t = j / 18,
+        w = 0.315 * sin(PI * t) ** 0.68
+      for (let k = -1; k <= 1; k++)
+        points.push(
+          0.32 + t * len,
+          h +
+            sin(t * 2.95) * 0.49 +
+            t * ((i % 3) - 0.65) * 0.5 -
+            Math.abs(k) * w * 0.48,
+          k * w,
+        )
+      const a = j * 3
+      if (j)
+        for (let n = a; n < a + 2; n++)
+          indices.push(n - 3, n - 2, n, n, n - 2, n + 1)
+    }
+    const geo = new T.BufferGeometry()
+    geo.setAttribute('position', new T.Float32BufferAttribute(points, 3))
+    geo.setIndex(indices)
+    geo.computeVertexNormals()
+    mesh(
+      geo,
+      new T.MeshStandardMaterial({
+        color: [0x468257, 0x60a96b, 0x346d46][i % 3],
+        side: T.DoubleSide,
+      }),
+      0,
+      0,
+      0,
+      branch,
+    )
+  }
+  let angle = -0.57,
+    tilt = 0.37,
+    t = 0,
+    drag,
+    active = false
+  function render() {
+    const aspect = innerWidth / innerHeight
+    const h =
+      Math.max(9.95, (aspect < 0.85 ? 11.35 : 12.8) / aspect) * (1 - t) +
+      Math.max(2.28, 2.88 / aspect) * t
+    Object.assign(camera, {
+      left: (-h * aspect) / 2,
+      right: (h * aspect) / 2,
+      top: h / 2,
+      bottom: -h / 2,
+    })
+    camera.updateProjectionMatrix()
+    const a = angle * (1 - t),
+      b = tilt * (1 - t)
+    const target = new T.Vector3(
+      0.38 * (1 - t),
+      2.79 + 2.77 * t,
+      0.49 + 0.124 * t,
+    )
+    camera.position
+      .set(24 * sin(a) * cos(b), 24 * sin(b), 24 * cos(a) * cos(b))
+      .add(target)
+    camera.lookAt(target)
+    chair.visible = t < 0.42
+    panel.visible = t < 1
+    renderer.render(scene, camera)
+  }
+  function resize() {
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+    renderer.setSize(innerWidth, innerHeight)
+    render()
+  }
+  resize()
+  window.addEventListener('resize', resize)
+  document.fonts.load('136px VT323').then(() => {
+    paint()
+    render()
+  })
+  canvas.onpointerdown = (e) => {
+    if (active) return
+    canvas.setPointerCapture(e.pointerId)
+    drag = { x: e.clientX, y: e.clientY, angle, tilt }
+  }
+  canvas.onpointermove = (e) => {
+    if (!drag) return
+    angle = drag.angle + (drag.x - e.clientX) * 0.006
+    tilt = T.MathUtils.clamp(
+      drag.tilt + (e.clientY - drag.y) * 0.004,
+      0.08,
+      0.97,
+    )
+    render()
+  }
+  canvas.onpointercancel = () => (drag = null)
+  canvas.onpointerup = (e) => {
+    if (drag && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) enter()
+    drag = null
+  }
+  let frame
+  return (open, done) => {
+    active = true
+    cancelAnimationFrame(frame)
+    const initial = t,
+      start = performance.now(),
+      duration = matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? 0
+        : 950
+    angle = Math.atan2(sin(angle), cos(angle))
+    function step(now) {
+      const f = duration
+        ? Math.min(1, Math.max(0, (now - start) / duration))
+        : 1
+      t = initial + (Number(open) - initial) * f * f * (3 - 2 * f)
+      render()
+      if (f < 1) frame = requestAnimationFrame(step)
+      else {
+        active = open
+        done()
+      }
+    }
+    frame = requestAnimationFrame(step)
+  }
+}
