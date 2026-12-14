@@ -34,15 +34,38 @@ const pages={
  Resume:`<button class="pill print" style="float:right" onclick="window.print()">Print / Save PDF</button><h2>Mahi Manjari <em>Singh</em></h2>Bengaluru, India · ${links}<h3>Education</h3>B.Tech in Computer Science and Engineering · Newton School of Technology<h3>Selected projects</h3>${summary}${tools}`
 }
 const apps=['My Portfolio','VS Code','Safari','Terminal','Credits','Recycle Bin']
+// Shared artwork for launcher, dock and title bars. The compass has 60 graduations.
+const ticks=Array.from({length:60},(_,i)=>
+  '<path transform="rotate('+i*6+' 32 32)" d="M32 2.5V'+(i%5===0?9:6.8)+'"/>'
+).join('')
 const symbols=[
- '<path d="M16 1C9 1 6 5 6 11L2 17h4v5h6l-2 8h13l-4-10c8-6 5-16-3-19M21 4Q32 0 30 15T26 29Q29 23 25 17L25 9Z"/>',
- '<path d="M2 9L6 6 15 13 25 2 31 5V27L25 30 15 19 6 26 2 23 11 16ZM18 16L24 21V11Z" fill-rule="evenodd"/>',
- '<circle cx="16" cy="16" r="15" fill="#efb0cb"/><circle cx="16" cy="16" r="12" fill="none" stroke="white" stroke-dasharray="1 3"/><path d="M7 25L13 13 25 7 19 19Z" fill="white"/><path d="M13 13L25 7 19 19Z" fill="#d55d8d"/>',
- '<rect y="4" width="32" height="26" rx="5" fill="#40192e"/><path d="M0 4H32V11H0Z" fill="#ed9fc3"/><path d="M4 7H13M5 15L10 20 5 25M13 24H23" stroke="white" stroke-width="2" fill="none"/>',
- '<path d="M7 5H19L27 13V30H7ZM4 26V2H18M11 16H23M11 20H23M11 24H19M19 6V13H26" stroke="currentColor" color="#da277b" fill="none" stroke-width="2"/>',
+  // Graduation cap, profile and curled ponytail
+  `<g fill="#e72888">
+    <path d="M2 6L27 2L47 5L24 10Z"/>
+    <path d="M3 6H4V15L5.5 22H1L2.5 15ZM11 8L24 10.8L42 7Q47 11 47 22C47 34 43 41 36 42C29 42 28 48 30 58L32 61H16L18 57Q20 46 15 47C8 48 7 46 8 43L7 41L8 39L6.5 38L7.5 35L5 34Q3 33 5 31L10 25L7 23L10 23Q8 18 12 13Z"/>
+    <path d="M37 6C47 1 62 3 63 15C65 29 50 44 52 52C54 61 64 57 61 52C60 50 56 51 58 54L56 54C52 48 63 46 64 53C65 62 47 63 49 49C51 36 57 17 46 14Z"/>
+  </g>`,
+  `<g stroke-linejoin="round">
+    <path fill="#bb397a" d="M46 3L61 10V54L46 61L3 23Q1 21 3 19L8 15Q9 14 11 15L46 40Z"/>
+    <path fill="#d93886" d="M46 3L61 10L11 49Q9 50 8 49L3 45Q1 43 3 41Z"/>
+    <path fill="#ec519e" d="M45 3Q46 2 48 3L61 9Q63 10 63 12V52Q63 54 61 55L48 61Q46 62 44 60L40 57Q45 60 45 55V9Q45 4 40 7Z"/>
+  </g>`,
+  `<circle cx="32" cy="32" r="31.8" fill="#f3c4d1"/>
+   <circle cx="32" cy="32" r="30.7" fill="none" stroke="#fff6f7"/>
+   <g stroke="#fff" stroke-width="1.1">${ticks}</g>
+   <path fill="#fff" d="M15 50L27.5 27.5L36.5 36.5Z"/>
+   <path fill="#e49aaf" d="M49 14L36.5 36.5L27.5 27.5Z"/>
+   <path fill="#ac566c" opacity=".22" d="M49 14L36.5 36.5L15 50Z"/>`,
+  `<rect x="2" y="6" width="60" height="52" rx="8" fill="#392333"/>
+   <path d="M2 21V14Q2 6 10 6H54Q62 6 62 14V21Z" fill="#efbfd4"/>
+   <g fill="white"><circle cx="12" cy="13.5" r="2.25"/><circle cx="21" cy="13.5" r="2.25"/><circle cx="30" cy="13.5" r="2.25"/></g>
+   <path d="M14 31L22 38L14 45M29 46H46" fill="none" stroke="#f8d9e9" stroke-width="4.7" stroke-linecap="round" stroke-linejoin="round"/>`,
+  `<g stroke="#ea398e" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <path d="M6 52V3H41M14 60V11H43L56 24V60ZM43 11V24H56M22 31H31M22 38H37M22 45H42"/>
+  </g>`,
  '<path d="M4 5H28L25 30H7Z" fill="#c3bfce"/><path d="M9 9L11 26M16 9V26M23 9L21 26" stroke="white"/>'
 ]
-const icon=i=>'<svg viewBox="0 0 32 32" aria-hidden="true">'+symbols[i]+'</svg>'
+const icon=i=>'<svg viewBox="0 0 '+(i===5?'32 32':'64 64')+'" aria-hidden="true">'+symbols[i]+'</svg>'
 const windows=[]
 let layer=1,current=0
 function focusApp(i){
